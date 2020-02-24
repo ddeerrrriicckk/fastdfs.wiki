@@ -197,6 +197,35 @@ chkconfig fdfs_storaged on #自启动storage服务
 /usr/local/nginx/sbin/nginx -s reload #重启nginx
 /usr/local/nginx/sbin/nginx -s stop #停止nginx
 ```
+## nginx 自动启动
+```shell
+nano -w /lib/systemd/system/nginx.service
+```
+```shell
+[Unit]
+Description=The NGINX HTTP and reverse proxy server
+After=syslog.target network.target remote-fs.target nss-lookup.target
+  
+[Service]
+Type=forking
+ExecStart=/usr/local/nginx/sbin/nginx
+ExecReload=/usr/local/nginx/sbin/nginx -c /usr/local/nginx/conf/nginx.conf
+ExecStop=/usr/local/nginx/sbin/nginx -s stop
+PrivateTmp=true
+  
+[Install]
+WantedBy=multi-user.target
+```
+```shell
+
+systemctl enable nginx.service
+
+systemctl start nginx.service
+systemctl restart nginx.service
+systemctl stop nginx.service
+systemctl daemon-reload
+```
+
 ## 检测集群
 ```shell
 /usr/bin/fdfs_monitor /etc/fdfs/storage.conf
